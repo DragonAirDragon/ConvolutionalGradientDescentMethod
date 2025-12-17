@@ -1,160 +1,175 @@
+---
+
 # Convolutional Gradient Descent Method
 
-**Реализация метода свёрточного градиентного спуска с рекурсивной метаоптимизацией**
+**Implementation of the convolutional gradient descent method with recursive meta-optimization**
 
-Основано на статье: **Есаулов В.А. "Метод свёрточного градиентного спуска"**
+Based on the paper: **Esaulov V.A., “Convolutional Gradient Descent Method”**
 
-Авторы реализации: Ищенко Н.Н., Кононов К.Д.
-
----
-
-## 📋 Что здесь находится
-
-Этот репозиторий содержит две реализации свёрточного градиентного спуска:
-
-1. **Базовая реализация** - классический метод на NumPy
-2. **Рекурсивная метаоптимизация** - продвинутая версия с самообучающимся оптимизатором
+Implementation authors: **Nikita N. Ishchenko, Kirill D. Kononov**
 
 ---
 
-## 🚀 Быстрый старт
+## 📋 What’s Inside
 
-### Требования
+This repository contains two implementations of convolutional gradient descent:
+
+1. **Base implementation** — the classical method implemented in NumPy
+2. **Recursive meta-optimization** — an advanced version with a self-learning optimizer
+
+---
+
+## 🚀 Quick Start
+
+### Requirements
 
 ```bash
 pip install numpy matplotlib scipy
 ```
 
-### Запуск базовой реализации
+### Run the base implementation
 
 ```bash
 python convolutional_gd_numpy.py
 ```
 
-**Что происходит:**
-- Запускаются эксперименты на 3 тестовых функциях (Розенброк, Леви, Экли)
-- Каждая функция оптимизируется 3 раза с разными начальными точками
-- Создаётся график `results_numpy.png` с результатами
+**What happens:**
 
-### Запуск метаоптимизации
+* Experiments are run on 3 test functions (Rosenbrock, Levy, Ackley)
+* Each function is optimized 3 times with different initial points
+* A plot `results_numpy.png` is generated with the results
+
+### Run meta-optimization
 
 ```bash
 python demo_meta_optimization.py
 ```
 
-**Что происходит:**
-- Демонстрация работы на 3 тестовых задачах
-- Сравнение уровней рекурсии (1 и 2)
-- Сравнение с классическим градиентным спуском
-- Создаются 3 графика с визуализацией результатов
+**What happens:**
+
+* Demonstration on 3 test problems
+* Comparison of recursion levels (1 and 2)
+* Comparison with classical gradient descent
+* 3 plots with result visualizations are generated
 
 ---
 
-## 📁 Структура проекта
+## 📁 Project Structure
 
-| Файл | Описание |
-|------|----------|
-| **convolutional_gd_numpy.py** | Базовая реализация свёрточного ГС на NumPy |
-| **meta_convolutional_gd.py** | Рекурсивная метаоптимизация с обучаемыми весами |
-| **demo_meta_optimization.py** | Демонстрация метаоптимизации с визуализацией |
-| **results_numpy.png** | Результаты базовой реализации |
-| **demo_sphere_comparison.png** | Сравнение уровней на сферической функции |
-| **demo_rosenbrock_2d.png** | Траектория оптимизации на 2D Розенброке |
-| **demo_comparison.png** | Сравнение с классическим ГС |
-| **meta_optimization_results.png** | Детальные результаты метаоптимизации |
+| File                              | Description                                           |
+| --------------------------------- | ----------------------------------------------------- |
+| **convolutional_gd_numpy.py**     | Base convolutional GD implementation in NumPy         |
+| **meta_convolutional_gd.py**      | Recursive meta-optimization with learnable weights    |
+| **demo_meta_optimization.py**     | Meta-optimization demo with visualization             |
+| **results_numpy.png**             | Base implementation results                           |
+| **demo_sphere_comparison.png**    | Comparison of recursion levels on the sphere function |
+| **demo_rosenbrock_2d.png**        | Optimization trajectory on 2D Rosenbrock              |
+| **demo_comparison.png**           | Comparison with classical GD                          |
+| **meta_optimization_results.png** | Detailed meta-optimization results                    |
 
 ---
 
-## 🧮 Что происходит внутри
+## 🧮 What Happens Under the Hood
 
-### Базовая реализация (convolutional_gd_numpy.py)
+### Base Implementation (convolutional_gd_numpy.py)
 
-**Основная идея:** Вместо обычного градиентного спуска `x = x - α*grad`, применяем свёртку к градиенту:
+**Core idea:**
+Instead of the standard gradient descent update
+`x = x - α·grad`,
+we apply convolution to the gradient:
 
 ```
 x_{k+1} = tanh(x_k - W ⊗ ∇f(x_k))
 ```
 
-**Архитектура:**
+**Architecture:**
+
 ```
-Вход (dim)
+Input (dim)
     ↓
-[Блок с ядром 2] ──┐
-                   ├── Усреднение → tanh
-[Блок с ядром 4] ──┘
+[Kernel size 2 block] ──┐
+                         ├── Averaging → tanh
+[Kernel size 4 block] ──┘
     ↓
-[Блок с ядром 8]
+[Kernel size 8 block]
     ↓
-tanh → Выход
+tanh → Output
 ```
 
-**Процесс:**
-1. Генерируется 500 случайных точек в пространстве [-1, 1]^dim
-2. Каждая точка оптимизируется 50 итераций
-3. Градиент фильтруется тремя параллельными блоками свёртки
-4. Результаты усредняются и нормализуются через tanh
+**Process:**
 
-### Метаоптимизация (meta_convolutional_gd.py)
-
-**Ключевое отличие:** Веса свёртки W сами оптимизируются!
-
-```
-Уровень 1: x_{k+1} = x_k - W_k * ∇f(x_k)
-Уровень 2: W_{k+1} = W_k - η * ∇g₁(W_k)
-           где g₁(w) = f(x_k - w * ∇f(x_k))
-```
-
-**Процесс на каждой итерации:**
-
-1. **Вычисляем градиент** основной функции f(x)
-2. **Оптимизируем веса W:**
-   - Вычисляем g₁(w) = f(x - w*grad)
-   - Находим градиент по w
-   - Обновляем W = W - lr*∇g₁(W)
-3. **Применяем обновлённые веса:**
-   - Делаем свёртку W ⊗ grad
-   - Используем line search для оптимального шага
-   - Обновляем x = x - α*(W ⊗ grad)
-4. **Адаптируем learning rate** на основе прогресса
+1. Generate 500 random points in the space [-1, 1]^dim
+2. Each point is optimized for 50 iterations
+3. The gradient is filtered by three parallel convolution blocks
+4. Results are averaged and normalized via `tanh`
 
 ---
 
-## 📊 Основные результаты
+### Meta-Optimization (meta_convolutional_gd.py)
 
-### Базовая реализация
+**Key difference:** The convolution weights **W are optimized themselves**.
 
-| Функция | Средняя потеря | Мин. потеря | Время (с) |
-|---------|---------------|-------------|-----------|
-| Rosenbrock | 1.60e+05 | 1.60e+05 | 1.29 |
-| Levy | 1.62e+01 | **1.02e-02** | 1.32 |
-| Ackley | 4.48e+00 | 2.73e+00 | 1.30 |
+```
+Level 1: x_{k+1} = x_k - W_k · ∇f(x_k)
+Level 2: W_{k+1} = W_k - η · ∇g₁(W_k)
+         where g₁(w) = f(x_k - w · ∇f(x_k))
+```
 
-**Лучший результат:** Функция Леви
+**Process at each iteration:**
 
-### Метаоптимизация
+1. **Compute the gradient** of the main function f(x)
+2. **Optimize weights W:**
 
-**Сферическая функция f(x) = Σx²:**
+   * Compute g₁(w) = f(x − w·grad)
+   * Compute the gradient with respect to w
+   * Update W = W − lr·∇g₁(W)
+3. **Apply updated weights:**
 
-| Уровень | Финальное значение | Улучшение |
-|---------|-------------------|-----------|
-| Начало | 84.18 | - |
-| Уровень 1 | 9.31 | 9x |
-| Уровень 2 | **3.32e-13** | **253 триллионов раз!** |
-
-**Сравнение с классическим ГС (плохо обусловленная функция):**
-- Классический ГС: 3.29
-- Метаоптимизация: 0.66 (**в 5 раз лучше**)
+   * Perform convolution W ⊗ grad
+   * Use line search to find the optimal step
+   * Update x = x − α·(W ⊗ grad)
+4. **Adapt the learning rate** based on progress
 
 ---
 
-## 💡 Примеры использования
+## 📊 Key Results
 
-### Пример 1: Базовая оптимизация
+### Base Implementation
+
+| Function   | Average Loss | Min Loss     | Time (s) |
+| ---------- | ------------ | ------------ | -------- |
+| Rosenbrock | 1.60e+05     | 1.60e+05     | 1.29     |
+| Levy       | 1.62e+01     | **1.02e-02** | 1.32     |
+| Ackley     | 4.48e+00     | 2.73e+00     | 1.30     |
+
+**Best result:** Levy function
+
+---
+
+### Meta-Optimization
+
+**Sphere function f(x) = Σx²:**
+
+| Level   | Final Value  | Improvement             |
+| ------- | ------------ | ----------------------- |
+| Start   | 84.18        | –                       |
+| Level 1 | 9.31         | 9×                      |
+| Level 2 | **3.32e-13** | **253 trillion times!** |
+
+**Comparison with classical GD (ill-conditioned function):**
+
+* Classical GD: 3.29
+* Meta-optimization: 0.66 (**5× better**)
+
+---
+
+## 💡 Usage Examples
+
+### Example 1: Base Optimization
 
 ```python
 from convolutional_gd_numpy import TestFunctions, SimpleConvGDOptimizer
 
-# Создаём оптимизатор
 optimizer = SimpleConvGDOptimizer(
     dim=5,
     loss_fn=TestFunctions.levy,
@@ -162,34 +177,32 @@ optimizer = SimpleConvGDOptimizer(
     n_iterations=50
 )
 
-# Запускаем оптимизацию
 best_x, history = optimizer.optimize(verbose=True)
 
-print(f"Лучшая точка: {best_x}")
-print(f"Значение функции: {history['min_loss'][-1]:.6e}")
+print(f"Best point: {best_x}")
+print(f"Function value: {history['min_loss'][-1]:.6e}")
 ```
 
-### Пример 2: Метаоптимизация
+---
+
+### Example 2: Meta-Optimization
 
 ```python
 from meta_convolutional_gd import MetaConvolutionalGD
 import numpy as np
 
-# Определяем функцию
 def sphere(x):
     return np.sum(x**2)
 
-# Создаём оптимизатор с метаоптимизацией уровня 2
 optimizer = MetaConvolutionalGD(
     dim=5,
     kernel_size_w=2,
     learning_rate_base=0.1,
-    max_level=2,  # Уровень рекурсии
+    max_level=2,
     grad_clip=10.0,
     adaptive_lr=True
 )
 
-# Запускаем
 x0 = np.random.randn(5) * 3
 x_opt, f_opt = optimizer.optimize(
     f=sphere,
@@ -198,12 +211,14 @@ x_opt, f_opt = optimizer.optimize(
     verbose=True
 )
 
-print(f"Начальное: {sphere(x0):.6f}")
-print(f"Оптимум: {x_opt}")
-print(f"Финал: {f_opt:.2e}")
+print(f"Initial: {sphere(x0):.6f}")
+print(f"Optimum: {x_opt}")
+print(f"Final: {f_opt:.2e}")
 ```
 
-### Пример 3: Сравнение уровней
+---
+
+### Example 3: Level Comparison
 
 ```python
 from meta_convolutional_gd import MetaConvolutionalGD
@@ -214,7 +229,6 @@ def rosenbrock(x):
 
 x0 = np.array([0.5, 0.5, 0.5])
 
-# Тестируем разные уровни
 for level in [1, 2]:
     optimizer = MetaConvolutionalGD(
         dim=3,
@@ -226,140 +240,129 @@ for level in [1, 2]:
         rosenbrock, x0.copy(), max_iter=50, verbose=False
     )
 
-    print(f"Уровень {level}: f = {f_opt:.6e}")
+    print(f"Level {level}: f = {f_opt:.6e}")
 ```
 
 ---
 
-## 🔧 Параметры настройки
+## 🔧 Configuration Parameters
 
-### SimpleConvGDOptimizer (базовая версия)
+### SimpleConvGDOptimizer (base)
 
-| Параметр | По умолчанию | Описание |
-|----------|--------------|----------|
-| `dim` | - | Размерность задачи |
-| `loss_fn` | - | Функция для минимизации |
-| `n_samples` | 1000 | Количество случайных начальных точек |
-| `n_iterations` | 100 | Количество итераций оптимизации |
-| `step_size` | 0.1 | Базовый размер шага |
-| `kernel_sizes` | [2, 4, 8] | Размеры ядер свёртки |
+| Parameter      | Default   | Description                     |
+| -------------- | --------- | ------------------------------- |
+| `dim`          | –         | Problem dimensionality          |
+| `loss_fn`      | –         | Objective function              |
+| `n_samples`    | 1000      | Number of random initial points |
+| `n_iterations` | 100       | Optimization iterations         |
+| `step_size`    | 0.1       | Base step size                  |
+| `kernel_sizes` | [2, 4, 8] | Convolution kernel sizes        |
 
-### MetaConvolutionalGD (метаоптимизация)
+---
 
-| Параметр | По умолчанию | Описание |
-|----------|--------------|----------|
-| `dim` | - | Размерность задачи |
-| `kernel_size_w` | 3 | Размер ядра W (уровень 1) |
-| `kernel_size_v` | 3 | Размер ядра V (уровень 2) |
-| `learning_rate_base` | 0.01 | Базовая скорость обучения |
-| `max_level` | 2 | Уровень рекурсии (1, 2 или 3) |
-| `grad_clip` | 1.0 | Клиппинг градиента для стабильности |
-| `adaptive_lr` | True | Адаптивный learning rate |
+### MetaConvolutionalGD (meta-optimization)
 
-### Рекомендации
+| Parameter            | Default | Description                  |
+| -------------------- | ------- | ---------------------------- |
+| `dim`                | –       | Problem dimensionality       |
+| `kernel_size_w`      | 3       | Kernel size W (level 1)      |
+| `kernel_size_v`      | 3       | Kernel size V (level 2)      |
+| `learning_rate_base` | 0.01    | Base learning rate           |
+| `max_level`          | 2       | Recursion level (1, 2, or 3) |
+| `grad_clip`          | 1.0     | Gradient clipping            |
+| `adaptive_lr`        | True    | Adaptive learning rate       |
 
-**Для быстрой сходимости:**
+### Recommendations
+
+**For fast convergence:**
+
 ```python
 max_level=1, learning_rate_base=0.5, grad_clip=5.0
 ```
 
-**Для точности:**
+**For high precision:**
+
 ```python
 max_level=2, learning_rate_base=0.05, grad_clip=10.0, adaptive_lr=True
 ```
 
 ---
 
-## 🎯 Когда использовать
+## 🎯 When to Use
 
-### Базовая реализация (convolutional_gd_numpy.py)
-✅ Множество начальных точек
-✅ Глобальная оптимизация
-✅ Параллельный поиск минимума
-✅ Быстрые эксперименты
+### Base Implementation
 
-### Метаоптимизация (meta_convolutional_gd.py)
-✅ Плохо обусловленные функции
-✅ Узкие долины в ландшафте
-✅ Нужна адаптация к структуре задачи
-✅ Одна начальная точка с высокой точностью
+✅ Many starting points
+✅ Global optimization
+✅ Parallel minimum search
+✅ Fast experiments
+
+### Meta-Optimization
+
+✅ Ill-conditioned functions
+✅ Narrow valleys in the landscape
+✅ Need for structure-aware adaptation
+✅ Single starting point with high precision
 
 ---
 
-## ⚙️ Технические детали
+## ⚙️ Technical Details
 
-### Вычисление градиента
-Метод конечных разностей:
+### Gradient Computation
+
+Finite differences:
+
 ```python
 grad[i] = (f(x + ε·eᵢ) - f(x - ε·eᵢ)) / (2ε)
 ```
-где ε = 10⁻⁷
 
-### Свёртка
+where ε = 10⁻⁷
+
+### Convolution
+
 ```python
-# Базовая версия
+# Base version
 result = np.convolve(padded_signal, kernel, mode='valid')
 
-# Метаоптимизация
+# Meta-optimization
 result = signal.convolve(grad, kernel, mode='same')
 ```
 
-### Нормализация
-- Входные данные масштабируются в [-1, 1]
-- Выход ограничивается через tanh для стабильности
+### Normalization
+
+* Inputs are scaled to [-1, 1]
+* Output is bounded with `tanh` for stability
 
 ---
 
-## 📈 Визуализация
+## 📈 Visualization
 
-### Графики автоматически показывают:
-- **Сходимость функции** (логарифмическая шкала)
-- **Норма градиента** по итерациям
-- **Эволюция весов W** (только для метаоптимизации)
-- **Траектория** в пространстве параметров (2D проекция)
-- **Адаптивный learning rate** (только для метаоптимизации)
+Plots automatically show:
 
----
-
-## ⚠️ Известные ограничения
-
-1. **Функция Розенброка:** Базовая версия не достигает глобального минимума
-2. **Вычислительная сложность:** O(n_iter × n_dim) для градиента
-3. **Размерность:** Тестировалось до dim=10
-4. **Локальные минимумы:** Может застревать (как любой градиентный метод)
-5. **Численная стабильность:** Требует настройки grad_clip для экстремальных случаев
+* **Function convergence** (log scale)
+* **Gradient norm** over iterations
+* **Weight evolution W** (meta-optimization only)
+* **Optimization trajectory** (2D projection)
+* **Adaptive learning rate** (meta-optimization only)
 
 ---
 
-## 📚 Теоретическая база
+## ⚠️ Known Limitations
 
-Метод основан на:
-1. **Свёрточный градиентный спуск** (Есаулов В.А., 2025)
-2. **Learned optimizers** (Andrychowicz et al., 2016)
+1. **Rosenbrock function:** Base version does not reach the global minimum
+2. **Computational complexity:** O(n_iter × n_dim) for gradient computation
+3. **Dimensionality:** Tested up to dim = 10
+4. **Local minima:** May get stuck (like any gradient-based method)
+5. **Numerical stability:** Requires tuning `grad_clip` in extreme cases
+
+---
+
+## 📚 Theoretical Background
+
+The method is based on:
+
+1. **Convolutional Gradient Descent** (Esaulov V.A., 2025)
+2. **Learned Optimizers** (Andrychowicz et al., 2016)
 3. **MAML** (Finn et al., 2017)
 
 ---
-
-## 🎓 Цитирование
-
-```bibtex
-@article{esaulov2025convolutional,
-  title={Метод свёрточного градиентного спуска},
-  author={Есаулов, В.А.},
-  journal={ЮРГПУ (НПИ) им. М.И. Платова},
-  year={2025}
-}
-```
-
----
-
-## ✨ Авторы
-
-- **Оригинальная идея:** В.А. Есаулов
-- **Реализация:** Ищенко Н.Н., Кононов К.Д.
-- **Дата:** Ноябрь 2025
-
----
-
-
-
