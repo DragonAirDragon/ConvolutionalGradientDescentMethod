@@ -1,15 +1,3 @@
----
-
-# Convolutional Gradient Descent Method
-
-**Implementation of the convolutional gradient descent method with recursive meta-optimization**
-
-Based on the paper: **Esaulov V.A., “Convolutional Gradient Descent Method”**
-
-Implementation authors: **Nikita N. Ishchenko, Kirill D. Kononov**
-
----
-
 ## 📋 What’s Inside
 
 This repository contains two implementations of convolutional gradient descent:
